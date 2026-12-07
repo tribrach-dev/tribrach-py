@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tribrach-py"
+version = "0.1.0"
+description = "The Python instrument for Tribrach: call graphs and the every-path check"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/tribrach-dev/tribrach-py"
+Core = "https://github.com/tribrach-dev/tribrach"
+
+[project.scripts]
+tribrach-py = "tribrach_py.cli:main"
+
+[tool.setuptools]
+packages = ["tribrach_py", "tribrach_py._core"]

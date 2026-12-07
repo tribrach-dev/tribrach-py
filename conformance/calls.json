@@ -1,0 +1,1303 @@
+{
+  "format": "tribrach.conformance.calls.v1",
+  "about": "One rule, every path, from a call graph any language's extractor writes (schema/calls.schema.json). Annotation text is the comment after its line-comment marker (// in Go, Swift, TypeScript and Rust; # in Python), read as annotations.json says. Each function becomes a guards.json function under its id (links, guards and exempt from its link, guard and exempt annotations) and the guards.json findings follow, with function ids as caller and source. Added findings: duplicate-id (function: a second function with an id already seen, left out); bad-annotation (function, text, error: an annotation annotations.json rejects, left out); not-followed (caller, count: an unguarded caller that also has calls the extractor couldn't resolve, one of which may be the check); unbound-public (function, file: a function the extractor marks public, in a file holding a function linked to some rule, that is neither linked itself nor exempt from a rule linked in that file; calling the linked function doesn't count, because only a linked function's values are replayed. Such an exemption counts as used, so it gives no exempt-unused). Calls to ids not listed are ignored. Findings are sorted by code, then caller or function, source, lean and text.",
+  "cases": [
+    {
+      "id": "every-path-applies-the-rule",
+      "note": "A guarded source, the linked check, one path that applies it and one exempt path.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "typescript",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "src/catalog.ts#Catalog.entries",
+            "file": "src/catalog.ts",
+            "line": 12,
+            "annotations": [
+              {
+                "line": 11,
+                "text": "tribrach:guard CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/trust.ts#trusted",
+            "file": "src/trust.ts",
+            "line": 4,
+            "annotations": [
+              {
+                "line": 3,
+                "text": "tribrach:link CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/catalog.ts#Catalog.downloadable",
+            "file": "src/catalog.ts",
+            "line": 20,
+            "calls": [
+              "src/catalog.ts#Catalog.entries",
+              "src/trust.ts#trusted"
+            ]
+          },
+          {
+            "id": "src/catalog.ts#Catalog.count",
+            "file": "src/catalog.ts",
+            "line": 30,
+            "annotations": [
+              {
+                "line": 29,
+                "text": "tribrach:exempt CatalogTrust.trusted"
+              }
+            ],
+            "calls": [
+              "src/catalog.ts#Catalog.entries"
+            ]
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "one-path-forgets",
+      "note": "A second path reads the entries without the trust check.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "typescript",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "src/catalog.ts#Catalog.entries",
+            "file": "src/catalog.ts",
+            "line": 12,
+            "annotations": [
+              {
+                "line": 11,
+                "text": "tribrach:guard CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/trust.ts#trusted",
+            "file": "src/trust.ts",
+            "line": 4,
+            "annotations": [
+              {
+                "line": 3,
+                "text": "tribrach:link CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/catalog.ts#Catalog.downloadable",
+            "file": "src/catalog.ts",
+            "line": 20,
+            "calls": [
+              "src/catalog.ts#Catalog.entries",
+              "src/trust.ts#trusted"
+            ]
+          },
+          {
+            "id": "src/catalog.ts#Catalog.count",
+            "file": "src/catalog.ts",
+            "line": 30,
+            "annotations": [
+              {
+                "line": 29,
+                "text": "tribrach:exempt CatalogTrust.trusted"
+              }
+            ],
+            "calls": [
+              "src/catalog.ts#Catalog.entries"
+            ]
+          },
+          {
+            "id": "src/search.ts#search",
+            "file": "src/search.ts",
+            "line": 8,
+            "calls": [
+              "src/catalog.ts#Catalog.entries"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "unguarded",
+          "caller": "src/search.ts#search",
+          "source": "src/catalog.ts#Catalog.entries",
+          "lean": "CatalogTrust.trusted"
+        }
+      ]
+    },
+    {
+      "id": "unresolved-call-may-be-the-check",
+      "note": "The path that forgets also makes calls the extractor couldn't resolve; one of them may be the check, so the finding says how many weren't followed.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "typescript",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "src/catalog.ts#Catalog.entries",
+            "file": "src/catalog.ts",
+            "line": 12,
+            "annotations": [
+              {
+                "line": 11,
+                "text": "tribrach:guard CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/trust.ts#trusted",
+            "file": "src/trust.ts",
+            "line": 4,
+            "annotations": [
+              {
+                "line": 3,
+                "text": "tribrach:link CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/catalog.ts#Catalog.downloadable",
+            "file": "src/catalog.ts",
+            "line": 20,
+            "calls": [
+              "src/catalog.ts#Catalog.entries",
+              "src/trust.ts#trusted"
+            ]
+          },
+          {
+            "id": "src/catalog.ts#Catalog.count",
+            "file": "src/catalog.ts",
+            "line": 30,
+            "annotations": [
+              {
+                "line": 29,
+                "text": "tribrach:exempt CatalogTrust.trusted"
+              }
+            ],
+            "calls": [
+              "src/catalog.ts#Catalog.entries"
+            ]
+          },
+          {
+            "id": "src/search.ts#search",
+            "file": "src/search.ts",
+            "line": 8,
+            "calls": [
+              "src/catalog.ts#Catalog.entries"
+            ]
+          }
+        ],
+        "unresolved": [
+          {
+            "from": "src/search.ts#search",
+            "line": 10,
+            "reason": "call through a variable"
+          },
+          {
+            "from": "src/search.ts#search",
+            "line": 11,
+            "reason": "callback"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "not-followed",
+          "caller": "src/search.ts#search",
+          "count": 2
+        },
+        {
+          "code": "unguarded",
+          "caller": "src/search.ts#search",
+          "source": "src/catalog.ts#Catalog.entries",
+          "lean": "CatalogTrust.trusted"
+        }
+      ]
+    },
+    {
+      "id": "unresolved-call-on-a-good-path",
+      "note": "Unresolved calls on a path that already applies the check change nothing.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "typescript",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "src/catalog.ts#Catalog.entries",
+            "file": "src/catalog.ts",
+            "line": 12,
+            "annotations": [
+              {
+                "line": 11,
+                "text": "tribrach:guard CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/trust.ts#trusted",
+            "file": "src/trust.ts",
+            "line": 4,
+            "annotations": [
+              {
+                "line": 3,
+                "text": "tribrach:link CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/catalog.ts#Catalog.downloadable",
+            "file": "src/catalog.ts",
+            "line": 20,
+            "calls": [
+              "src/catalog.ts#Catalog.entries",
+              "src/trust.ts#trusted"
+            ]
+          },
+          {
+            "id": "src/catalog.ts#Catalog.count",
+            "file": "src/catalog.ts",
+            "line": 30,
+            "annotations": [
+              {
+                "line": 29,
+                "text": "tribrach:exempt CatalogTrust.trusted"
+              }
+            ],
+            "calls": [
+              "src/catalog.ts#Catalog.entries"
+            ]
+          }
+        ],
+        "unresolved": [
+          {
+            "from": "src/catalog.ts#Catalog.downloadable",
+            "line": 22,
+            "reason": "callback"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "python-comments",
+      "note": "Python writes # tribrach:… ; the extractor passes the text after the marker, so the call graph reads the same as any other language.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "python",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "catalog.py#Catalog.entries",
+            "file": "catalog.py",
+            "line": 12,
+            "annotations": [
+              {
+                "line": 11,
+                "text": "tribrach:guard CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "trust.py#trusted",
+            "file": "trust.py",
+            "line": 4,
+            "annotations": [
+              {
+                "line": 3,
+                "text": "tribrach:link CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "catalog.py#Catalog.downloadable",
+            "file": "catalog.py",
+            "line": 20,
+            "calls": [
+              "catalog.py#Catalog.entries",
+              "trust.py#trusted"
+            ]
+          },
+          {
+            "id": "api.py#list_extensions",
+            "file": "api.py",
+            "line": 7,
+            "calls": [
+              "catalog.py#Catalog.entries"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "unguarded",
+          "caller": "api.py#list_extensions",
+          "source": "catalog.py#Catalog.entries",
+          "lean": "CatalogTrust.trusted"
+        }
+      ]
+    },
+    {
+      "id": "check-through-a-wrapper",
+      "note": "The linked decision is pure; the path calls a wrapper that loads state and calls it.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "typescript",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "src/catalog.ts#Catalog.entries",
+            "file": "src/catalog.ts",
+            "line": 12,
+            "annotations": [
+              {
+                "line": 11,
+                "text": "tribrach:guard CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/trust.ts#trusted",
+            "file": "src/trust.ts",
+            "line": 4,
+            "annotations": [
+              {
+                "line": 3,
+                "text": "tribrach:link CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/trust.ts#isTrusted",
+            "file": "src/trust.ts",
+            "line": 9,
+            "calls": [
+              "src/config.ts#load",
+              "src/trust.ts#trusted"
+            ]
+          },
+          {
+            "id": "src/config.ts#load",
+            "file": "src/config.ts",
+            "line": 3
+          },
+          {
+            "id": "src/routes.ts#download",
+            "file": "src/routes.ts",
+            "line": 15,
+            "calls": [
+              "src/catalog.ts#Catalog.entries",
+              "src/trust.ts#isTrusted"
+            ]
+          },
+          {
+            "id": "src/routes.ts#status",
+            "file": "src/routes.ts",
+            "line": 30,
+            "calls": [
+              "src/catalog.ts#Catalog.entries",
+              "src/config.ts#load"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "unguarded",
+          "caller": "src/routes.ts#status",
+          "source": "src/catalog.ts#Catalog.entries",
+          "lean": "CatalogTrust.trusted"
+        }
+      ]
+    },
+    {
+      "id": "same-name-in-two-files",
+      "note": "Ids carry the file, so a function named load in another file is a different function.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "typescript",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "src/catalog.ts#load",
+            "file": "src/catalog.ts",
+            "line": 5,
+            "annotations": [
+              {
+                "line": 4,
+                "text": "tribrach:guard CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/trust.ts#trusted",
+            "file": "src/trust.ts",
+            "line": 4,
+            "annotations": [
+              {
+                "line": 3,
+                "text": "tribrach:link CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/cache.ts#load",
+            "file": "src/cache.ts",
+            "line": 5
+          },
+          {
+            "id": "src/routes.ts#warm",
+            "file": "src/routes.ts",
+            "line": 9,
+            "calls": [
+              "src/cache.ts#load"
+            ]
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "library-calls-are-ignored",
+      "note": "Calls to ids the graph doesn't list (library code) are neither sources nor checks.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "rust",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "exact",
+        "functions": [
+          {
+            "id": "src/catalog.rs#Catalog::entries",
+            "file": "src/catalog.rs",
+            "line": 12,
+            "annotations": [
+              {
+                "line": 11,
+                "text": "tribrach:guard CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/trust.rs#trusted",
+            "file": "src/trust.rs",
+            "line": 4,
+            "annotations": [
+              {
+                "line": 3,
+                "text": "tribrach:link CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/catalog.rs#Catalog::downloadable",
+            "file": "src/catalog.rs",
+            "line": 20,
+            "calls": [
+              "src/catalog.rs#Catalog::entries",
+              "src/trust.rs#trusted",
+              "std::vec::Vec::push"
+            ]
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "no-linked-check",
+      "note": "A guard names a rule that no function links.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "typescript",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "src/catalog.ts#Catalog.entries",
+            "file": "src/catalog.ts",
+            "line": 12,
+            "annotations": [
+              {
+                "line": 11,
+                "text": "tribrach:guard CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/routes.ts#download",
+            "file": "src/routes.ts",
+            "line": 15,
+            "calls": [
+              "src/catalog.ts#Catalog.entries"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "no-predicate",
+          "lean": "CatalogTrust.trusted"
+        },
+        {
+          "code": "unguarded",
+          "caller": "src/routes.ts#download",
+          "source": "src/catalog.ts#Catalog.entries",
+          "lean": "CatalogTrust.trusted"
+        }
+      ]
+    },
+    {
+      "id": "exemption-not-needed",
+      "note": "An exemption on a function that never reads the guarded source.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "typescript",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "src/catalog.ts#Catalog.entries",
+            "file": "src/catalog.ts",
+            "line": 12,
+            "annotations": [
+              {
+                "line": 11,
+                "text": "tribrach:guard CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/trust.ts#trusted",
+            "file": "src/trust.ts",
+            "line": 4,
+            "annotations": [
+              {
+                "line": 3,
+                "text": "tribrach:link CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/catalog.ts#Catalog.downloadable",
+            "file": "src/catalog.ts",
+            "line": 20,
+            "calls": [
+              "src/catalog.ts#Catalog.entries",
+              "src/trust.ts#trusted"
+            ]
+          },
+          {
+            "id": "src/catalog.ts#Catalog.count",
+            "file": "src/catalog.ts",
+            "line": 30,
+            "annotations": [
+              {
+                "line": 29,
+                "text": "tribrach:exempt CatalogTrust.trusted"
+              }
+            ],
+            "calls": [
+              "src/catalog.ts#Catalog.entries"
+            ]
+          },
+          {
+            "id": "src/health.ts#ping",
+            "file": "src/health.ts",
+            "line": 3,
+            "annotations": [
+              {
+                "line": 2,
+                "text": "tribrach:exempt CatalogTrust.trusted"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "exempt-unused",
+          "caller": "src/health.ts#ping",
+          "lean": "CatalogTrust.trusted"
+        }
+      ]
+    },
+    {
+      "id": "bad-annotations",
+      "note": "A guard with no rule, a guard with two, and an unknown directive are reported; the function is checked without them.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "typescript",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "src/catalog.ts#Catalog.entries",
+            "file": "src/catalog.ts",
+            "line": 12,
+            "annotations": [
+              {
+                "line": 11,
+                "text": "tribrach:guard"
+              }
+            ]
+          },
+          {
+            "id": "src/catalog.ts#Catalog.items",
+            "file": "src/catalog.ts",
+            "line": 22,
+            "annotations": [
+              {
+                "line": 21,
+                "text": "tribrach:guard A.b C.d"
+              }
+            ]
+          },
+          {
+            "id": "src/trust.ts#trusted",
+            "file": "src/trust.ts",
+            "line": 4,
+            "annotations": [
+              {
+                "line": 3,
+                "text": "tribrach:check CatalogTrust.trusted"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "bad-annotation",
+          "function": "src/catalog.ts#Catalog.entries",
+          "text": "tribrach:guard",
+          "error": "missing-argument"
+        },
+        {
+          "code": "bad-annotation",
+          "function": "src/catalog.ts#Catalog.items",
+          "text": "tribrach:guard A.b C.d",
+          "error": "extra-argument"
+        },
+        {
+          "code": "bad-annotation",
+          "function": "src/trust.ts#trusted",
+          "text": "tribrach:check CatalogTrust.trusted",
+          "error": "unknown-directive"
+        }
+      ]
+    },
+    {
+      "id": "duplicate-id",
+      "note": "Two functions with one id: the second is reported and left out.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "typescript",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "src/catalog.ts#Catalog.entries",
+            "file": "src/catalog.ts",
+            "line": 12,
+            "annotations": [
+              {
+                "line": 11,
+                "text": "tribrach:guard CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/trust.ts#trusted",
+            "file": "src/trust.ts",
+            "line": 4,
+            "annotations": [
+              {
+                "line": 3,
+                "text": "tribrach:link CatalogTrust.trusted"
+              }
+            ]
+          },
+          {
+            "id": "src/catalog.ts#Catalog.downloadable",
+            "file": "src/catalog.ts",
+            "line": 20,
+            "calls": [
+              "src/catalog.ts#Catalog.entries",
+              "src/trust.ts#trusted"
+            ]
+          },
+          {
+            "id": "src/catalog.ts#Catalog.count",
+            "file": "src/catalog.ts",
+            "line": 30,
+            "annotations": [
+              {
+                "line": 29,
+                "text": "tribrach:exempt CatalogTrust.trusted"
+              }
+            ],
+            "calls": [
+              "src/catalog.ts#Catalog.entries"
+            ]
+          },
+          {
+            "id": "src/catalog.ts#Catalog.entries",
+            "file": "src/catalog.ts",
+            "line": 40
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "duplicate-id",
+          "function": "src/catalog.ts#Catalog.entries"
+        }
+      ]
+    },
+    {
+      "id": "every-public-function-linked",
+      "note": "Each public function in a file that holds a link is linked to its own rule; a private helper needs nothing.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "python",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "shipping.py#base_fee",
+            "file": "shipping.py",
+            "line": 4,
+            "public": false
+          },
+          {
+            "id": "shipping.py#shipping_fee",
+            "file": "shipping.py",
+            "line": 10,
+            "public": true,
+            "annotations": [
+              {
+                "line": 9,
+                "text": "tribrach:link ShippingPolicy.shippingFee"
+              }
+            ],
+            "calls": [
+              "shipping.py#base_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#quote",
+            "file": "shipping.py",
+            "line": 17,
+            "public": true,
+            "annotations": [
+              {
+                "line": 16,
+                "text": "tribrach:link ShippingPolicy.quote"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#checkout",
+            "file": "shipping.py",
+            "line": 22,
+            "public": true,
+            "annotations": [
+              {
+                "line": 21,
+                "text": "tribrach:link ShippingPolicy.checkout"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "new-public-function-unbound",
+      "note": "A new public function computes its own fee. No link names it, so replay never runs it.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "python",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "shipping.py#base_fee",
+            "file": "shipping.py",
+            "line": 4,
+            "public": false
+          },
+          {
+            "id": "shipping.py#shipping_fee",
+            "file": "shipping.py",
+            "line": 10,
+            "public": true,
+            "annotations": [
+              {
+                "line": 9,
+                "text": "tribrach:link ShippingPolicy.shippingFee"
+              }
+            ],
+            "calls": [
+              "shipping.py#base_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#quote",
+            "file": "shipping.py",
+            "line": 17,
+            "public": true,
+            "annotations": [
+              {
+                "line": 16,
+                "text": "tribrach:link ShippingPolicy.quote"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#checkout",
+            "file": "shipping.py",
+            "line": 22,
+            "public": true,
+            "annotations": [
+              {
+                "line": 21,
+                "text": "tribrach:link ShippingPolicy.checkout"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#estimate",
+            "file": "shipping.py",
+            "line": 30,
+            "public": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "unbound-public",
+          "function": "shipping.py#estimate",
+          "file": "shipping.py"
+        }
+      ]
+    },
+    {
+      "id": "calling-the-linked-function-is-not-a-link",
+      "note": "A new public function calls the linked fee and then changes the result. Reaching the link isn't enough: only a linked function's values are replayed.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "python",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "shipping.py#base_fee",
+            "file": "shipping.py",
+            "line": 4,
+            "public": false
+          },
+          {
+            "id": "shipping.py#shipping_fee",
+            "file": "shipping.py",
+            "line": 10,
+            "public": true,
+            "annotations": [
+              {
+                "line": 9,
+                "text": "tribrach:link ShippingPolicy.shippingFee"
+              }
+            ],
+            "calls": [
+              "shipping.py#base_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#quote",
+            "file": "shipping.py",
+            "line": 17,
+            "public": true,
+            "annotations": [
+              {
+                "line": 16,
+                "text": "tribrach:link ShippingPolicy.quote"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#checkout",
+            "file": "shipping.py",
+            "line": 22,
+            "public": true,
+            "annotations": [
+              {
+                "line": 21,
+                "text": "tribrach:link ShippingPolicy.checkout"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#estimate",
+            "file": "shipping.py",
+            "line": 30,
+            "public": true,
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "unbound-public",
+          "function": "shipping.py#estimate",
+          "file": "shipping.py"
+        }
+      ]
+    },
+    {
+      "id": "public-function-exempt",
+      "note": "A public function that shows no shipping amount is exempt from a rule linked in its file; the exemption is used, so no exempt-unused.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "python",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "shipping.py#base_fee",
+            "file": "shipping.py",
+            "line": 4,
+            "public": false
+          },
+          {
+            "id": "shipping.py#shipping_fee",
+            "file": "shipping.py",
+            "line": 10,
+            "public": true,
+            "annotations": [
+              {
+                "line": 9,
+                "text": "tribrach:link ShippingPolicy.shippingFee"
+              }
+            ],
+            "calls": [
+              "shipping.py#base_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#quote",
+            "file": "shipping.py",
+            "line": 17,
+            "public": true,
+            "annotations": [
+              {
+                "line": 16,
+                "text": "tribrach:link ShippingPolicy.quote"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#checkout",
+            "file": "shipping.py",
+            "line": 22,
+            "public": true,
+            "annotations": [
+              {
+                "line": 21,
+                "text": "tribrach:link ShippingPolicy.checkout"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#zones",
+            "file": "shipping.py",
+            "line": 30,
+            "public": true,
+            "annotations": [
+              {
+                "line": 29,
+                "text": "tribrach:exempt ShippingPolicy.shippingFee"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "exempt-from-a-rule-not-linked-here",
+      "note": "An exemption only answers for a rule linked in the same file.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "python",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "shipping.py#base_fee",
+            "file": "shipping.py",
+            "line": 4,
+            "public": false
+          },
+          {
+            "id": "shipping.py#shipping_fee",
+            "file": "shipping.py",
+            "line": 10,
+            "public": true,
+            "annotations": [
+              {
+                "line": 9,
+                "text": "tribrach:link ShippingPolicy.shippingFee"
+              }
+            ],
+            "calls": [
+              "shipping.py#base_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#quote",
+            "file": "shipping.py",
+            "line": 17,
+            "public": true,
+            "annotations": [
+              {
+                "line": 16,
+                "text": "tribrach:link ShippingPolicy.quote"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#checkout",
+            "file": "shipping.py",
+            "line": 22,
+            "public": true,
+            "annotations": [
+              {
+                "line": 21,
+                "text": "tribrach:link ShippingPolicy.checkout"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#zones",
+            "file": "shipping.py",
+            "line": 30,
+            "public": true,
+            "annotations": [
+              {
+                "line": 29,
+                "text": "tribrach:exempt Other.rule"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "exempt-unused",
+          "caller": "shipping.py#zones",
+          "lean": "Other.rule"
+        },
+        {
+          "code": "unbound-public",
+          "function": "shipping.py#zones",
+          "file": "shipping.py"
+        }
+      ]
+    },
+    {
+      "id": "no-link-in-file-no-surface-check",
+      "note": "A file with no linked function isn't checked for its public surface (public isn't reported for these functions either way).",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "python",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "api.py#estimate",
+            "file": "api.py",
+            "line": 3,
+            "public": true
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "public-guarded-helper-is-not-bound",
+      "note": "A guarded helper made public hands out data the rule governs to callers outside the file, so a guard doesn't bind it: link or exempt it.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "python",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "shipping.py#base_fee",
+            "file": "shipping.py",
+            "line": 4,
+            "public": true,
+            "annotations": [
+              {
+                "line": 3,
+                "text": "tribrach:guard ShippingPolicy.shippingFee"
+              }
+            ]
+          },
+          {
+            "id": "shipping.py#shipping_fee",
+            "file": "shipping.py",
+            "line": 10,
+            "public": true,
+            "annotations": [
+              {
+                "line": 9,
+                "text": "tribrach:link ShippingPolicy.shippingFee"
+              }
+            ],
+            "calls": [
+              "shipping.py#base_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#quote",
+            "file": "shipping.py",
+            "line": 17,
+            "public": true,
+            "annotations": [
+              {
+                "line": 16,
+                "text": "tribrach:link ShippingPolicy.quote"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#checkout",
+            "file": "shipping.py",
+            "line": 22,
+            "public": true,
+            "annotations": [
+              {
+                "line": 21,
+                "text": "tribrach:link ShippingPolicy.checkout"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "unbound-public",
+          "function": "shipping.py#base_fee",
+          "file": "shipping.py"
+        }
+      ]
+    }
+  ]
+}
