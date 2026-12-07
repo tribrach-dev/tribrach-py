@@ -1,0 +1,56 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Tests (extractor conformance, CLI)
+        run: python -m unittest discover -s tests -v
+      - name: The package installs and runs on itself
+        run: |
+          python -m pip install .
+          tribrach-py calls --root tribrach_py --check
+
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vendored checker and conformance cases match core at CORE_REV
+        run: |
+          git clone -q https://github.com/tribrach-dev/tribrach "$RUNNER_TEMP/core"
+          git -C "$RUNNER_TEMP/core" checkout -q "$(cat CORE_REV)"
+          cmp tribrach_py/_core/conformance.py "$RUNNER_TEMP/core/tools/conformance.py" \
+            || { echo "TRP0001 tribrach_py/_core/conformance.py differs from core at CORE_REV; fix: copy tools/conformance.py from core and update CORE_REV"; exit 1; }
+          cmp conformance/calls.json "$RUNNER_TEMP/core/tests/conformance/calls.json" \
+            || { echo "TRP0001 conformance/calls.json differs from core at CORE_REV; fix: copy it from core and update CORE_REV"; exit 1; }
+
+  dco:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Every commit is signed off
+        run: |
+          bad=0
+          for c in $(git rev-list "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}" --no-merges); do
+            git log -1 --format=%B "$c" | grep -q '^Signed-off-by: ' || { echo "commit $c has no Signed-off-by line; fix: git commit --amend -s"; bad=1; }
+          done
+          exit $bad
