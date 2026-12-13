@@ -5,8 +5,10 @@
   contain code, data or models from any application (including the
   maintainers' own apps). Requirements from apps arrive in words only.
 - It reads only the core formats and passes the core conformance suite in
-  tribrach/tests/conformance. It never defines formats or rules of its own;
-  format changes go to core first. Findings come from core's checker
+  tribrach/tests/conformance. It never defines formats of its own;
+  format changes go to core first. Checks that depend on Python's nature
+  are its own rules and live here; rules about the model, and how results
+  are judged, live in core. Findings come from core's checker
   (tools/conformance.py), vendored unchanged in tribrach_py/_core at
   CORE_REV; CI checks the copy and conformance/ match core.
 - Standard library only; it must run anywhere Python 3.10+ runs (Linux,
